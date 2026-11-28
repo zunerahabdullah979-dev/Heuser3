@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reflex Arena — ESP32 Embedded Simulator | CartoonVerse</title>
+  <meta name="description" content="Homework 10: Reflex Arena ESP32 embedded systems project featuring Reflex Duel and Simon Memory game modes running on the live Wokwi simulator.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Decorative Multiverse Elements -->
+  <div class="stars-layer" aria-hidden="true"></div>
+  <div class="ambient-glow glow-cyan" aria-hidden="true"></div>
+  <div class="ambient-glow glow-magenta" aria-hidden="true"></div>
+
+  <!-- ── Global Navigation ─────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="../" class="brand-logo" aria-label="CartoonVerse Home">
+        <span class="brand-portal-icon">🌀</span>
+        <span class="brand-text">CARTOON<span class="accent-verse">VERSE</span></span>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="../" class="nav-link">Home</a></li>
+        <li><a href="../game/" class="nav-link">Game</a></li>
+        <li><a href="../portfolio/" class="nav-link">Portfolio</a></li>
+        <li><a href="../api/#pokemon" class="nav-link">⚡ Pokémon</a></li>
+        <li><a href="../api/#tv" class="nav-link">📺 TV Universe</a></li>
+        <li><a href="./" class="nav-link active">🕹️ Reflex Arena</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Hero Section ──────────────────────────────────────────────── -->
+  <header class="hero">
+    <div class="hero-tag">✦ HOMEWORK 10 • EMBEDDED SYSTEMS ✦</div>
+    <h1 class="hero-title">
+      REFLEX <span class="hero-gradient">ARENA</span>
+    </h1>
+    <p class="hero-subtitle">
+      A dual-mode embedded arcade console powered by the <strong>ESP32 DevKit v1</strong>. Test lightning-fast reaction speeds in <strong>Reflex Duel</strong> or challenge your cognitive pattern recall in <strong>Simon Memory</strong> — simulated live in the browser.
+    </p>
+
+    <div class="hero-badges-row">
+      <span class="badge-item pulse">⚡ ESP32 DevKit v1</span>
+      <span class="badge-item">🎯 Mode 1: Reflex Duel</span>
+      <span class="badge-item">🧠 Mode 2: Simon Memory</span>
+      <span class="badge-item">🕹️ Live Wokwi Simulation</span>
+    </div>
+  </header>
+
+  <!-- ── Main Content Container ────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ── 1. Interactive Wokwi Simulator Embed ─────────────────────── -->
+    <section class="simulator-section" id="simulator">
+      <div class="section-header">
+        <span class="section-label">LIVE HARDWARE SIMULATOR</span>
+        <h2 class="section-heading">ESP32 Circuit Simulation</h2>
+        <p class="section-desc">
+          Interact directly with the real-time circuit below. Click the green play button inside the simulator to boot the ESP32 firmware and launch the games.
+        </p>
+      </div>
+
+      <div class="simulator-stage">
+        <div class="simulator-topbar">
+          <div class="sim-window-controls">
+            <span class="sim-dot dot-red"></span>
+            <span class="sim-dot dot-yellow"></span>
+            <span class="sim-dot dot-green"></span>
+          </div>
+
+          <div class="sim-title">
+            <span>⚡</span> REFLEX ARENA — WOKWI ESP32 WORKBENCH
+          </div>
+
+          <div class="sim-actions">
+            <a href="https://wokwi.com/projects/481593803626418177" target="_blank" rel="noopener noreferrer" class="sim-btn-link">
+              <span>↗</span> Open on Wokwi
+            </a>
+          </div>
+        </div>
+
+        <!-- Official Wokwi Responsive Embed -->
+        <div class="simulator-frame-wrapper">
+          <iframe 
+            class="simulator-iframe"
+            src="https://wokwi.com/projects/481593803626418177" 
+            title="Reflex Arena ESP32 Wokwi Simulator"
+            allow="fullscreen"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="simulator-footer-hint">
+          <span>💡 <span class="hint-highlight">Quick Start:</span> Click the circular <strong>Green Play Button ▶</strong> inside the simulator to start emulation.</span>
+          <span>Open the <strong>Serial Monitor</strong> in Wokwi to view live millisecond scores!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 2. Project Introduction & Game Modes ───────────────────── -->
+    <section class="modes-section" id="modes">
+      <div class="section-header">
+        <span class="section-label">GAME MODES & MECHANICS</span>
+        <h2 class="section-heading">How to Play Both Modes</h2>
+        <p class="section-desc">
+          Reflex Arena incorporates two complete game loops with real-time hardware debouncing, randomized delays, and audio/visual state feedback.
+        </p>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Mode 1: Reflex Duel -->
+        <article class="mode-card card-reflex">
+          <div class="mode-card-header">
+            <div class="mode-icon-box">⚡</div>
+            <div class="mode-title-wrap">
+              <h3>Reflex Duel</h3>
+              <span class="mode-subtitle">HEAD-TO-HEAD SPEED BATTLE</span>
+            </div>
+          </div>
+
+          <p class="mode-desc">
+            A high-stakes 2-player reaction duel. Who can strike their button quickest after the random visual countdown fires?
+          </p>
+
+          <div class="mode-steps">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text">
+                <strong>Start Countdown:</strong> Press <strong>Button 3 (P3)</strong>. The <em>Ready (White)</em> and <em>Steady (Orange)</em> LEDs illuminate.
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text">
+                <strong>The Go Signal:</strong> After an unpredictable randomized delay (1.5s – 4.5s), the signal lights flash.
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text">
+                <strong>Quickdraw Strike:</strong> <strong>Player 1 (Button 1)</strong> and <strong>Player 2 (Button 2)</strong> race to hit their trigger.
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text">
+                <strong>Winner Declared:</strong> The winning side locks out the other. Winner's indicator lights up (Red for P1, Green for P2) with millisecond reaction times logged in Serial.
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-badge-bar">
+            <span class="ctrl-badge">Trigger P1: <b>Btn 1 (GPIO 13)</b></span>
+            <span class="ctrl-badge">Trigger P2: <b>Btn 2 (GPIO 14)</b></span>
+            <span class="ctrl-badge">Start: <b>Btn 3 (GPIO 26)</b></span>
+            <span class="ctrl-badge">Reset: <b>Btn 4 (GPIO 27)</b></span>
+            <span class="ctrl-badge">Serial: <b>Type 'D'</b></span>
+          </div>
+        </article>
+
+        <!-- Mode 2: Simon Memory -->
+        <article class="mode-card card-simon">
+          <div class="mode-card-header">
+            <div class="mode-icon-box">🧠</div>
+            <div class="mode-title-wrap">
+              <h3>Simon Memory</h3>
+              <span class="mode-subtitle">PATTERN RECALL CHALLENGE</span>
+            </div>
+          </div>
+
+          <p class="mode-desc">
+            A classic 4-color memory challenge. Watch the sequence light up step by step, then repeat the exact pattern using the corresponding buttons.
+          </p>
+
+          <div class="mode-steps">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text">
+                <strong>Enter Mode:</strong> In Wokwi Serial Monitor, type <strong>'S'</strong> (or launch into Simon mode) to initialize the memory arena.
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text">
+                <strong>Observe Sequence:</strong> The ESP32 plays an incremental sequence across the 4 color LEDs: <em>Red, Green, Blue, and Yellow</em>.
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text">
+                <strong>Repeat Pattern:</strong> Press the corresponding buttons in the exact same order. Each tap provides instant visual feedback on its matching LED!
+              </div>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text">
+                <strong>Level Up:</strong> Successfully repeating the sequence adds a new random step. One mistake triggers the game-over alert pattern!
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-badge-bar">
+            <span class="ctrl-badge">Red: <b>Btn 1 (P1)</b></span>
+            <span class="ctrl-badge">Green: <b>Btn 2 (P2)</b></span>
+            <span class="ctrl-badge">Blue: <b>Btn 3 (P3)</b></span>
+            <span class="ctrl-badge">Yellow: <b>Btn 4 (P4)</b></span>
+            <span class="ctrl-badge">Serial: <b>Type 'S'</b></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 3. Complete Hardware Component List ─────────────────────── -->
+    <section class="components-section" id="hardware">
+      <div class="section-header">
+        <span class="section-label">HARDWARE ARCHITECTURE</span>
+        <h2 class="section-heading">Circuit Components & Pinout</h2>
+        <p class="section-desc">
+          Configured in the Wokwi circuit schematic with direct ESP32 GPIO assignments and current-limiting resistors.
+        </p>
+      </div>
+
+      <div class="components-grid">
+        <!-- Component 1: ESP32 -->
+        <div class="comp-card">
+          <div class="comp-header">
+            <div class="comp-icon-name">
+              <span class="comp-icon">⚡</span>
+              <h4 class="comp-name">ESP32 DevKit v1</h4>
+            </div>
+            <span class="comp-count">1× Unit</span>
+          </div>
+          <p class="comp-desc">
+            Dual-core 32-bit Xtensa microcontroller running at 240 MHz. Manages millisecond timing interrupts, random seed generation, state machines, and debouncing.
+          </p>
+          <ul class="comp-pin-list">
+            <li class="comp-pin-item">
+              <span class="pin-chip">GND & 3V3</span> System Power Rails
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">UART 115200</span> Serial Debug Console
+            </li>
+          </ul>
+        </div>
+
+        <!-- Component 2: 4 Pushbuttons -->
+        <div class="comp-card">
+          <div class="comp-header">
+            <div class="comp-icon-name">
+              <span class="comp-icon">🔘</span>
+              <h4 class="comp-name">Tactile Pushbuttons</h4>
+            </div>
+            <span class="comp-count">4× Buttons</span>
+          </div>
+          <p class="comp-desc">
+            Momentary tactile switches wired with software debouncing. Serves dual roles across Reflex Duel and Simon Memory modes.
+          </p>
+          <ul class="comp-pin-list">
+            <li class="comp-pin-item">
+              <span class="pin-chip">GPIO 13 (btn1)</span> P1 Duel Trigger / Simon Red
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">GPIO 14 (btn2)</span> P2 Duel Trigger / Simon Green
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">GPIO 26 (btn3)</span> Start Duel / Simon Blue
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">GPIO 27 (btn4)</span> Reset Duel / Simon Yellow
+            </li>
+          </ul>
+        </div>
+
+        <!-- Component 3: 6 LEDs -->
+        <div class="comp-card">
+          <div class="comp-header">
+            <div class="comp-icon-name">
+              <span class="comp-icon">💡</span>
+              <h4 class="comp-name">Multi-Color LEDs</h4>
+            </div>
+            <span class="comp-count">6× LEDs</span>
+          </div>
+          <p class="comp-desc">
+            High-efficiency visual indicator diodes used for countdown sequences, winner banners, and Simon color sequences.
+          </p>
+          <ul class="comp-pin-list">
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-red"></span>
+              <span class="pin-chip">GPIO 22 (led1)</span> Red • P1 Win / Simon Red
+            </li>
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-orange"></span>
+              <span class="pin-chip">GPIO 5 (led2)</span> Orange • Steady Countdown
+            </li>
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-yellow"></span>
+              <span class="pin-chip">GPIO 19 (led3)</span> Yellow • Simon Yellow
+            </li>
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-white"></span>
+              <span class="pin-chip">GPIO 23 (led4)</span> White • Ready Signal
+            </li>
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-blue"></span>
+              <span class="pin-chip">GPIO 21 (led5)</span> Blue • Simon Blue
+            </li>
+            <li class="comp-pin-item">
+              <span class="led-color-dot led-green"></span>
+              <span class="pin-chip">GPIO 18 (led6)</span> Green • P2 Win / Simon Green
+            </li>
+          </ul>
+        </div>
+
+        <!-- Component 4: 6 Resistors -->
+        <div class="comp-card">
+          <div class="comp-header">
+            <div class="comp-icon-name">
+              <span class="comp-icon">🎛️</span>
+              <h4 class="comp-name">Resistors</h4>
+            </div>
+            <span class="comp-count">6× Resistors</span>
+          </div>
+          <p class="comp-desc">
+            220Ω current-limiting resistors (r1 through r6) connected in series with each LED anode to safeguard the ESP32 GPIO pins and maintain uniform brightness.
+          </p>
+          <ul class="comp-pin-list">
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r1)</span> Connected to Red LED
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r2)</span> Connected to Orange LED
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r3)</span> Connected to Yellow LED
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r4)</span> Connected to White LED
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r5)</span> Connected to Blue LED
+            </li>
+            <li class="comp-pin-item">
+              <span class="pin-chip">220 Ω (r6)</span> Connected to Green LED
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4. Creator's Vision — Pushing Technology to its Extent ─── -->
+    <section class="vision-section" id="vision">
+      <div class="vision-inner">
+
+        <!-- Glowing quote marks -->
+        <div class="vision-quote-block">
+          <span class="vision-giant-quote" aria-hidden="true">"</span>
+
+          <div class="vision-sentences">
+            <p class="vision-line vision-line-1">
+              Reflex Arena squeezes <em>microsecond-precision interrupts</em>, dual-mode game logic,
+              hardware debouncing, and real-time LED orchestration from a single
+              <strong>ESP32 chip running at 240 MHz</strong> — proving that raw silicon,
+              when commanded with intent, is limitless.
+            </p>
+            <p class="vision-line vision-line-2">
+              Every GPIO pin carries a purpose, every resistor was calculated,
+              every clock cycle bent to our will —
+              because <em>when you refuse to accept hardware constraints as limits</em>,
+              the impossible becomes the baseline.
+            </p>
+          </div>
+
+          <span class="vision-giant-quote vision-quote-close" aria-hidden="true">"</span>
+        </div>
+
+        <div class="vision-byline">
+          <span class="vision-chip-badge">⚡ ESP32 · 240 MHz · Dual-Core Xtensa LX6</span>
+          <span class="vision-author">— Creator's Engineering Note</span>
+        </div>
+
+      </div>
+
+      <!-- ── Live Demo Showcase ──────────────────────────────────────── -->
+      <div class="demo-showcase" id="demo">
+        <div class="demo-header-row">
+          <div class="demo-label-wrap">
+            <span class="demo-eyebrow">▶ LIVE SIMULATION</span>
+            <h3 class="demo-heading">Watch the Hardware Come Alive</h3>
+            <p class="demo-subtext">
+              The simulation below mirrors a real breadboard — click <strong>▶ Play</strong>
+              inside the frame to boot the firmware and interact with the circuit in real time.
+            </p>
+          </div>
+          <div class="demo-stats-col">
+            <div class="demo-stat"><span class="ds-num">240</span><span class="ds-unit">MHz</span><span class="ds-label">Clock</span></div>
+            <div class="demo-stat"><span class="ds-num">6</span><span class="ds-unit">LEDs</span><span class="ds-label">Live I/O</span></div>
+            <div class="demo-stat"><span class="ds-num">2</span><span class="ds-unit">Modes</span><span class="ds-label">Game Logic</span></div>
+          </div>
+        </div>
+
+        <!-- Cinematic video-player styled frame -->
+        <div class="demo-player-wrap">
+          <div class="demo-player-chrome">
+            <div class="demo-player-controls-top">
+              <span class="dpc-dot dpc-red"></span>
+              <span class="dpc-dot dpc-yellow"></span>
+              <span class="dpc-dot dpc-green"></span>
+              <span class="dpc-title">🎬 REFLEX ARENA — LIVE HARDWARE DEMO</span>
+              <a href="https://wokwi.com/projects/481593803626418177" target="_blank" rel="noopener noreferrer" class="dpc-fullscreen-btn" title="Open full screen on Wokwi">⛶ Full Screen</a>
+            </div>
+
+            <!-- The play-overlay badge -->
+            <div class="demo-play-badge" aria-hidden="true">
+              <span class="dpb-icon">▶</span>
+              <span class="dpb-text">PRESS PLAY INSIDE</span>
+            </div>
+
+            <!-- Wokwi iframe styled as cinematic player -->
+            <div class="demo-iframe-wrap">
+              <iframe
+                class="demo-iframe"
+                src="https://wokwi.com/projects/481593803626418177"
+                title="Reflex Arena Live Demo — Wokwi ESP32 Simulator"
+                allow="fullscreen"
+                loading="lazy">
+              </iframe>
+            </div>
+
+            <div class="demo-player-footer">
+              <span class="dpf-pulse-dot"></span>
+              <span class="dpf-status">SIMULATION READY — Click ▶ inside to boot ESP32 firmware</span>
+              <a href="https://wokwi.com/projects/481593803626418177" target="_blank" rel="noopener noreferrer" class="dpf-link">Open on Wokwi ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4. Quick Access Nav Banner ──────────────────────────────── -->
+    <section class="quick-access-banner">
+      <div class="qa-text">
+        <h3>Explore the Rest of CartoonVerse</h3>
+        <p>Switch over to the virtual pet game, portfolio showcase, or live PokéAPI & TVmaze multiverse explorers.</p>
+      </div>
+
+      <div class="qa-actions">
+        <a href="../game/" class="btn-primary">🎮 Play Virtual Pet</a>
+        <a href="../api/" class="btn-secondary">⚡ Multiverse APIs</a>
+        <a href="../" class="btn-secondary">🏠 Return Home</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Global Footer ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <nav class="footer-nav">
+        <a href="../">Home</a>
+        <a href="../game/">Game</a>
+        <a href="../portfolio/">Portfolio</a>
+        <a href="../api/#pokemon">Pokémon Explorer</a>
+        <a href="../api/#tv">TV Universe</a>
+        <a href="./">Reflex Arena (HW10)</a>
+        <a href="https://wokwi.com/projects/481593803626418177" target="_blank" rel="noopener noreferrer">Wokwi Project ↗</a>
+      </nav>
+      <p class="footer-copy">© 2026 CartoonVerse • Homework 10: ESP32 Reflex Arena Embedded Systems Simulator</p>
+    </div>
+  </footer>
+
+  <!-- Simple mobile navigation menu handler -->
+  <script>
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    if (mobileBtn && navLinks) {
+      mobileBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
+      });
+    }
+  </script>
+</body>
+</html>
