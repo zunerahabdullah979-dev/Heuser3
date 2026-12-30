@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enchanted Treasure Vault — Lost &amp; Found Vision</title>
+  <link rel="icon" href="data:," />
+  <meta name="description" content="Enchanted Treasure Vault (Homework 11): Client-side Lost & Found image recognition and treasure archive running 100% locally in your browser." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Subtle Dreamy Sparkle Layer -->
+  <div class="vault-sparkles" aria-hidden="true">
+    <span class="sparkle s1">✦</span>
+    <span class="sparkle s2">✧</span>
+    <span class="sparkle s3">✦</span>
+    <span class="sparkle s4">✧</span>
+    <span class="sparkle s5">✦</span>
+    <span class="sparkle s6">✧</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header glass-panel">
+      <div class="header-content">
+        <div class="brand">
+          <div class="brand-crest" aria-hidden="true">
+            <svg viewBox="0 0 44 44" width="42" height="42" fill="none">
+              <path d="M8 38V20C8 11 22 5 22 5s14 6 14 15v18H8z" stroke="#f3d48f" stroke-width="1.6" fill="rgba(124,77,255,0.22)"/>
+              <path d="M14 21l8-6 8 6-8 11-8-11z" fill="#a78bfa" stroke="#f3d48f" stroke-width="1.4"/>
+              <path d="M14 21h16M22 15l-2.8 6L22 32l2.8-11L22 15z" stroke="#fbf5eb" stroke-width="1.1" opacity="0.85"/>
+              <circle cx="22" cy="8.5" r="1.4" fill="#f3d48f"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Enchanted Treasure Vault</h1>
+            <p class="subtitle">Lost &amp; Found Vision · Client-Side Discovery &amp; Palace Archive</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge badge-privacy" title="Uploaded images are processed only in your browser">
+            🔒 100% On-Device Inference
+          </span>
+          <span class="badge badge-budget" id="assetBudgetBadge" title="Combined model and runtime download size limit">
+            📦 Total Assets: 42.1 MB / 50 MB
+          </span>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav class="main-nav" aria-label="Primary sections">
+        <button type="button" class="nav-tab active" data-view="dashboardView" id="navDashboardBtn">
+          🏰 Treasure Hall
+        </button>
+        <button type="button" class="nav-tab" data-view="detectView" id="navDetectBtn">
+          🔮 Discovery Chamber
+        </button>
+        <button type="button" class="nav-tab" data-view="savedView" id="navSavedBtn">
+          📚 Vault Library <span class="nav-count" id="navSavedCount">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- System / Model Status Bar -->
+    <section class="status-bar glass-panel" aria-live="polite">
+      <div class="status-left">
+        <div class="status-indicator" id="modelStatusIndicator">
+          <span class="status-dot pending" id="modelStatusDot"></span>
+          <span id="modelStatusText">Initializing Enchanted Treasure Vault…</span>
+        </div>
+        <div class="model-pills" id="modelPills">
+          <span class="model-pill pending" id="pill-bottle">Bottle: Waiting</span>
+          <span class="model-pill pending" id="pill-bag">Bags/General: Waiting</span>
+          <span class="model-pill pending" id="pill-upper">Upper_wear: Waiting</span>
+          <span class="model-pill pending" id="pill-acc">Wallets/Eyeglasses/Bags: Waiting</span>
+        </div>
+      </div>
+      <div class="category-pills" aria-label="Supported categories">
+        <span class="cat-pill cat-bottle">Bottle</span>
+        <span class="cat-pill cat-bags">Bags</span>
+        <span class="cat-pill cat-upper_wear">Upper_wear</span>
+        <span class="cat-pill cat-wallets">Wallets</span>
+        <span class="cat-pill cat-eyeglasses">Eyeglasses</span>
+        <span class="cat-pill cat-others">Others</span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION A: DASHBOARD — ENCHANTED TREASURE HALL
+         ================================================================ -->
+    <section id="dashboardView" class="view-section">
+      <div class="panel glass-panel hall-hero">
+        <div class="hall-hero-inner">
+          <div>
+            <span class="hall-eyebrow">✨ Welcome to the Enchanted Treasure Hall</span>
+            <h2>Discover, Identify &amp; Safeguard Lost Treasures</h2>
+            <p class="hall-desc">
+              Upload any photo in the Magic Discovery Chamber to identify bottles, bags, upper-wear, wallets, eyeglasses, or other treasures — processed privately on your device.
+            </p>
+          </div>
+          <div class="hall-cta-group">
+            <button type="button" class="btn btn-primary btn-glow" id="startDetectionCta">
+              🔮 Start Detection
+            </button>
+            <button type="button" class="btn btn-secondary" id="dashExportBtn">
+              ⬇️ Export Vault JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="dash-stats-grid">
+          <div class="dash-stat-card glass-subcard">
+            <span class="dash-stat-label">Total Saved Treasures</span>
+            <span class="dash-stat-value" id="dashTotalCount">0</span>
+          </div>
+          <div class="dash-stat-card glass-subcard">
+            <span class="dash-stat-label">Lost Treasures</span>
+            <span class="dash-stat-value status-lost-text" id="dashLostCount">0</span>
+          </div>
+          <div class="dash-stat-card glass-subcard">
+            <span class="dash-stat-label">Found Treasures</span>
+            <span class="dash-stat-value status-found-text" id="dashFoundCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel glass-panel">
+        <div class="panel-header">
+          <h2>Treasure Categories Overview</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="viewVaultFromDashBtn">Open Vault Library →</button>
+        </div>
+        <div class="summary-grid dash-cat-grid" id="dashCategoryGrid">
+          <div class="summary-card glass-subcard" data-category="bottle">
+            <span class="summary-label"><span class="cat-svg" data-icon="bottle"></span> Bottle</span>
+            <span class="summary-count" id="dash-cat-bottle">0</span>
+          </div>
+          <div class="summary-card glass-subcard" data-category="bags">
+            <span class="summary-label"><span class="cat-svg" data-icon="bags"></span> Bags</span>
+            <span class="summary-count" id="dash-cat-bags">0</span>
+          </div>
+          <div class="summary-card glass-subcard" data-category="upper_wear">
+            <span class="summary-label"><span class="cat-svg" data-icon="upper_wear"></span> Upper_wear</span>
+            <span class="summary-count" id="dash-cat-upper_wear">0</span>
+          </div>
+          <div class="summary-card glass-subcard" data-category="wallets">
+            <span class="summary-label"><span class="cat-svg" data-icon="wallets"></span> Wallets</span>
+            <span class="summary-count" id="dash-cat-wallets">0</span>
+          </div>
+          <div class="summary-card glass-subcard" data-category="eyeglasses">
+            <span class="summary-label"><span class="cat-svg" data-icon="eyeglasses"></span> Eyeglasses</span>
+            <span class="summary-count" id="dash-cat-eyeglasses">0</span>
+          </div>
+          <div class="summary-card glass-subcard" data-category="others">
+            <span class="summary-label"><span class="cat-svg" data-icon="others"></span> Others</span>
+            <span class="summary-count" id="dash-cat-others">0</span>
+          </div>
+        </div>
+
+        <h3 class="section-subheading">Recent Discoveries</h3>
+        <div class="results-empty" id="dashRecentEmpty">
+          No treasures recorded yet. Click <strong>Start Detection</strong> to scan your first item.
+        </div>
+        <ul class="detections-list hidden" id="dashRecentList"></ul>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION B: DETECTION — MAGIC DISCOVERY CHAMBER
+         ================================================================ -->
+    <section id="detectView" class="view-section hidden">
+      <main class="main-grid">
+        <!-- Left Column: Upload & Detection Canvas -->
+        <section class="panel glass-panel viewer-panel">
+          <div class="panel-header">
+            <h2>🔮 Magic Discovery Chamber</h2>
+            <div class="viewer-controls">
+              <label class="threshold-control" for="confidenceSlider">
+                <span>Confidence: <strong id="confidenceValue">35%</strong></span>
+                <input type="range" id="confidenceSlider" min="15" max="90" value="35" step="5" />
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearBtn" disabled>
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Drop Zone -->
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload an image by clicking or dragging and dropping">
+            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp" hidden />
+            <div class="drop-zone-prompt" id="dropZonePrompt">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="54" height="54" fill="none">
+                  <circle cx="24" cy="24" r="15" stroke="#f5d08a" stroke-width="2.5" fill="rgba(244,114,182,0.16)"/>
+                  <path d="M35 35l11 11" stroke="#f5d08a" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M24 16v16M16 24h16" stroke="#fdf6ec" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <p class="drop-title">Drop a treasure photo into the Discovery Chamber</p>
+              <p class="drop-hint">JPG, JPEG, PNG, or WebP — analyzed privately on your device</p>
+              <button type="button" class="btn btn-secondary btn-sm browse-btn" id="browseImageBtn">
+                📁 Browse Image
+              </button>
+            </div>
+
+            <!-- Canvas Preview Container -->
+            <div class="canvas-wrapper hidden" id="canvasWrapper">
+              <canvas id="detectionCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Detection Progress Indicator -->
+          <div class="progress-bar-wrap hidden" id="detectProgressWrap" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="detectProgressText">Scanning image across 4 on-device models…</span>
+          </div>
+
+          <!-- Error / Alert Banner -->
+          <div class="alert-banner hidden" id="alertBanner" role="alert">
+            <span class="alert-icon" id="alertIcon">⚠️</span>
+            <span class="alert-message" id="alertMessage"></span>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary btn-glow" id="detectBtn" disabled>
+              ✨ Run Detection
+            </button>
+            <span class="file-meta" id="fileMeta">No image selected</span>
+          </div>
+        </section>
+
+        <!-- Right Column: Results & Section D Review / Edit Form -->
+        <section class="panel glass-panel results-panel">
+          <div class="panel-header">
+            <h2>✨ Discovery Results</h2>
+            <span class="inference-time" id="inferenceTime">—</span>
+          </div>
+
+          <!-- Category Summary Cards (Exact 6 Categories) -->
+          <div class="summary-grid" id="summaryGrid">
+            <div class="summary-card glass-subcard" data-category="bottle">
+              <span class="summary-label"><span class="cat-svg" data-icon="bottle"></span> Bottle</span>
+              <span class="summary-count" id="count-bottle">0</span>
+            </div>
+            <div class="summary-card glass-subcard" data-category="bags">
+              <span class="summary-label"><span class="cat-svg" data-icon="bags"></span> Bags</span>
+              <span class="summary-count" id="count-bags">0</span>
+            </div>
+            <div class="summary-card glass-subcard" data-category="upper_wear">
+              <span class="summary-label"><span class="cat-svg" data-icon="upper_wear"></span> Upper_wear</span>
+              <span class="summary-count" id="count-upper_wear">0</span>
+            </div>
+            <div class="summary-card glass-subcard" data-category="wallets">
+              <span class="summary-label"><span class="cat-svg" data-icon="wallets"></span> Wallets</span>
+              <span class="summary-count" id="count-wallets">0</span>
+            </div>
+            <div class="summary-card glass-subcard" data-category="eyeglasses">
+              <span class="summary-label"><span class="cat-svg" data-icon="eyeglasses"></span> Eyeglasses</span>
+              <span class="summary-count" id="count-eyeglasses">0</span>
+            </div>
+            <div class="summary-card glass-subcard" data-category="others">
+              <span class="summary-label"><span class="cat-svg" data-icon="others"></span> Others</span>
+              <span class="summary-count" id="count-others">0</span>
+            </div>
+          </div>
+
+          <!-- Detailed Detections List -->
+          <div class="results-list-wrapper">
+            <h3>Detected Objects</h3>
+            <div class="results-empty" id="resultsEmpty">
+              Upload an image and click <strong>Run Detection</strong> to inspect lost or found items.
+            </div>
+            <ul class="detections-list hidden" id="detectionsList"></ul>
+          </div>
+
+          <!-- SECTION D: REVIEW / EDIT — TREASURE RECORD -->
+          <form class="review-form glass-subcard hidden" id="reviewForm">
+            <div class="review-form-header">
+              <h3>📜 Treasure Record — Review &amp; Save</h3>
+              <span class="detected-chip" id="detectedSuggestionBadge">Suggested: —</span>
+            </div>
+            <div class="alert-banner hidden" id="duplicateWarningBanner" role="status">
+              <span class="alert-icon">⚠️</span>
+              <span class="alert-message" id="duplicateWarningText"></span>
+            </div>
+            <div class="review-preview-row">
+              <img id="reviewThumbPreview" class="review-thumb" alt="Uploaded treasure thumbnail" />
+              <div class="review-preview-meta">
+                <div class="form-row">
+                  <label for="reviewCategory">Category (editable)
+                    <select id="reviewCategory" required>
+                      <option value="bottle">Bottle</option>
+                      <option value="bags">Bags</option>
+                      <option value="upper_wear">Upper_wear</option>
+                      <option value="wallets">Wallets</option>
+                      <option value="eyeglasses">Eyeglasses</option>
+                      <option value="others">Others</option>
+                    </select>
+                  </label>
+                  <label for="reviewStatus">Item Status
+                    <select id="reviewStatus" required>
+                      <option value="found">Found</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <label for="reviewTitle">Item Title
+              <input type="text" id="reviewTitle" maxlength="80" placeholder="e.g., Rose-Gold Insulated Bottle" required />
+            </label>
+            <label for="reviewDescription">Description / Location Notes
+              <textarea id="reviewDescription" rows="2" maxlength="300" placeholder="Where it was lost or found, color, brand, etc."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="saveItemBtn">
+                💎 Save Treasure
+              </button>
+              <button type="button" class="btn btn-secondary" id="cancelReviewBtn">
+                Cancel
+              </button>
+              <span class="save-feedback" id="saveFeedback" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <!-- Info Footer -->
+          <div class="info-note glass-subcard">
+            <p><strong>Category &amp; Privacy Notes:</strong></p>
+            <ul>
+              <li><strong>Bottle:</strong> Plastic, glass, and metal bottles merged.</li>
+              <li><strong>Bags:</strong> Backpacks and handbags combined.</li>
+              <li><strong>Upper_wear:</strong> Sweaters, hoodies, sweatshirts, and cardigans.</li>
+              <li><strong>Wallets &amp; Eyeglasses:</strong> Wallets, spectacles, and sunglasses.</li>
+              <li><strong>Others:</strong> Suitcases and unsupported/uncertain items.</li>
+              <li><strong>Privacy:</strong> Inference &amp; IndexedDB storage stay 100% on your device. Clearing browser data removes saved items.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ================================================================
+         SECTION C: SAVED ITEMS — TREASURE VAULT LIBRARY
+         ================================================================ -->
+    <section id="savedView" class="view-section hidden">
+      <div class="panel glass-panel">
+        <div class="panel-header">
+          <h2>📚 Treasure Vault Library</h2>
+          <div class="viewer-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">
+              ⬇️ Export JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="storage-notice">
+          ℹ️ Saved treasures and images are stored locally in your browser (IndexedDB). They never leave your device, and clearing browser site data will remove them.
+        </div>
+
+        <!-- Filters Toolbar -->
+        <div class="filters-bar">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search treasures by title, description, or category…" aria-label="Search saved items" />
+          <select id="filterStatus" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+          <select id="sortOrder" aria-label="Sort items">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+
+        <!-- Exactly Seven Functional Category Tabs with Illustrated Icons -->
+        <div class="category-filter-tabs" id="savedCategoryTabs" role="tablist" aria-label="Filter by category">
+          <button type="button" class="filter-tab active" data-cat="all" role="tab" aria-selected="true">
+            ✨ All Items (<span id="tab-count-all">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="bottle" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="bottle"></span> Bottle (<span id="tab-count-bottle">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="bags" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="bags"></span> Bags (<span id="tab-count-bags">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="upper_wear" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="upper_wear"></span> Upper_wear (<span id="tab-count-upper_wear">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="wallets" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="wallets"></span> Wallets (<span id="tab-count-wallets">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="eyeglasses" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="eyeglasses"></span> Eyeglasses (<span id="tab-count-eyeglasses">0</span>)
+          </button>
+          <button type="button" class="filter-tab" data-cat="others" role="tab" aria-selected="false">
+            <span class="cat-svg" data-icon="others"></span> Others (<span id="tab-count-others">0</span>)
+          </button>
+        </div>
+
+        <div class="results-empty" id="savedEmptyState">
+          No treasures in the vault yet. Visit the <strong>Discovery Chamber</strong> to scan and save an item.
+        </div>
+        <div class="items-grid hidden" id="savedItemsGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Item Details / Edit Modal (Treasure Record) -->
+  <div class="modal-backdrop hidden" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitleHeading">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="modalTitleHeading">📜 Treasure Record Details</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImage" class="modal-image" alt="Saved item preview" />
+        <div class="modal-meta" id="modalMeta"></div>
+        <form id="modalEditForm" class="review-form">
+          <input type="hidden" id="modalItemId" />
+          <div class="form-row">
+            <label for="modalCategory">Category
+              <select id="modalCategory" required>
+                <option value="bottle">Bottle</option>
+                <option value="bags">Bags</option>
+                <option value="upper_wear">Upper_wear</option>
+                <option value="wallets">Wallets</option>
+                <option value="eyeglasses">Eyeglasses</option>
+                <option value="others">Others</option>
+              </select>
+            </label>
+            <label for="modalStatus">Status
+              <select id="modalStatus" required>
+                <option value="found">Found</option>
+                <option value="lost">Lost</option>
+              </select>
+            </label>
+          </div>
+          <label for="modalTitleInput">Item Title
+            <input type="text" id="modalTitleInput" maxlength="80" required />
+          </label>
+          <label for="modalDescInput">Description
+            <textarea id="modalDescInput" rows="2" maxlength="300"></textarea>
+          </label>
+          <div class="modal-actions">
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="modalSaveBtn">Save Changes</button>
+              <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+            </div>
+            <button type="button" class="btn btn-danger" id="modalDeleteBtn">Delete Item</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.location.protocol === "file:") {
+      var dot = document.getElementById("modelStatusDot");
+      var txt = document.getElementById("modelStatusText");
+      var banner = document.getElementById("alertBanner");
+      var msg = document.getElementById("alertMessage");
+      if (dot) dot.className = "status-dot error";
+      if (txt) txt.textContent = "Cannot run via file:// — please start a local server (start_server.bat).";
+      if (banner && msg) {
+        banner.classList.remove("hidden");
+        banner.classList.add("error");
+        msg.textContent = "Browsers block ES modules and WebAssembly over file://. Double-click start_server.bat (or run 'python -m http.server 8111') and open http://127.0.0.1:8111/index.html.";
+      }
+    }
+  </script>
+  <script src="vendor/ort/ort.wasm.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

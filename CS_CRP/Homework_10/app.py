@@ -81,6 +81,21 @@ def portfolio_assets(filename):
 
 
 # ── API ──────────────────────────────────────────────────────────────────
+# ── Lost & Found Vision (Homework 11) ──────────────────────────────────────
+@app.route("/lost-found")
+def lost_found_redirect():
+    return redirect("/lost-found/", code=302)
+
+
+@app.route("/lost-found/")
+def lost_found_index():
+    return _send("lost_found", "index.html")
+
+
+@app.route("/lost-found/<path:filename>")
+def lost_found_assets(filename):
+    return _send("lost_found", filename)
+
 @app.route("/api")
 def api_redirect():
     return redirect("/api/", code=302)
