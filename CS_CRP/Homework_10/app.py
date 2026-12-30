@@ -139,6 +139,13 @@ def embedded_assets(filename):
     return _send("embedded", filename)
 
 
+# Preserve the existing homepage link casing while keeping the canonical route.
+@app.route("/Embedded")
+@app.route("/Embedded/")
+def embedded_case_redirect():
+    return redirect("/embedded/", code=302)
+
+
 # ---------------------------------------------------------------------------
 # Custom 404 page
 # ---------------------------------------------------------------------------
